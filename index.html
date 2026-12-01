@@ -597,7 +597,7 @@ function finishQuiz(){
 function lessonPractice(l, note){
   const x = L(l.id), st = status(l.id);
   x.crit = x.crit || [];
-  const locked = st === 'review' || st === 'pass';
+  const locked = st === 'pass';   // до зачёта ответ можно править и пересдавать
   const vbox = x.verdict ? `<div class="verdict ${st==='pass'?'pass':''}"><span class="kick">Вердикт Claude</span><br>${esc(x.verdict)}</div>` : '';
   openSheet(bar(2, 3) + `<span class="kick">${l.id} · практика${note ? ' · ' + note : ''}</span><h1 class="anton" style="font-size:36px">${esc(l.t)}</h1>
     <div class="taskbox">${esc(l.task)}</div>${vbox}
@@ -608,7 +608,7 @@ function lessonPractice(l, note){
       <input class="field" id="linkIn" placeholder="Ссылка (GitHub, сайт, бот, видео) — если есть" value="${esc(x.link ?? x.sub?.link ?? '')}" ${locked?'readonly':''}>
     </div><div class="grow"></div><div style="height:18px"></div>
     ${locked ? `<button class="btn ghost" data-act="copyrep" data-id="${l.id}">Скопировать отчёт ещё раз</button><div style="height:10px"></div><button class="btn ghost" data-act="theory" data-id="${l.id}">Перечитать теорию</button>`
-      : `<button class="btn lime" data-act="submit" data-id="${l.id}" id="subBtn">${st==='redo' ? 'Сдать доработку' : 'Сдать на проверку'}</button><p class="small muted" style="text-align:center;margin-top:10px" id="subHint"></p>`}`);
+      : `<button class="btn lime" data-act="submit" data-id="${l.id}" id="subBtn">${st==='redo' ? 'Сдать доработку' : st==='review' ? 'Сдать заново · попытка ' + ((x.tries||1)+1) : 'Сдать на проверку'}</button><p class="small muted" style="text-align:center;margin-top:10px" id="subHint"></p>${st==='review' ? `<div style="height:10px"></div><button class="btn ghost" data-act="copyrep" data-id="${l.id}">Скопировать отчёт ещё раз</button>` : ''}`}`);
   updSubmit(l);
 }
 function updSubmit(l){
