@@ -100,11 +100,10 @@
 
   /* ── Нижнее меню ── */
   nav.tabs{ position:fixed; left:0; right:0; bottom:0; z-index:20; background:rgba(10,10,10,.92); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border-top:1px solid var(--hair); padding:8px 8px calc(8px + var(--safe-b)) }
-  nav.tabs .in{ max-width:520px; margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr) }
+  nav.tabs .in{ max-width:520px; margin:0 auto; display:grid; grid-template-columns:repeat(3,1fr) }
   nav.tabs button{ padding:8px 0 6px; font-size:11px; font-weight:600; color:var(--mute); display:grid; justify-items:center; gap:4px; position:relative }
   nav.tabs svg{ width:24px; height:24px }
   nav.tabs button.on{ color:var(--snow) } nav.tabs button.on svg{ color:var(--lime) }
-  nav.tabs .badge{ position:absolute; top:4px; left:calc(50% + 6px); min-width:18px; height:18px; padding:0 5px; border-radius:9px; background:var(--lime); color:var(--onyx); font-size:11px; font-weight:800; display:grid; place-items:center }
 
   /* ── Экран урока ── */
   .sheet{ position:fixed; inset:0; z-index:40; background:var(--onyx); overflow-y:auto; transform:translateY(100%); transition:transform .42s var(--ease) }
@@ -135,9 +134,6 @@
   .crit button{ display:flex; gap:12px; align-items:flex-start; text-align:left; padding:10px 0; font-size:15px }
   .crit .box{ width:24px; height:24px; border-radius:8px; border:2px solid var(--mute); flex:none; display:grid; place-items:center; font-weight:800; font-size:12px; color:var(--onyx); margin-top:1px }
   .crit .on .box{ background:var(--lime); border-color:var(--lime) } .crit .on .box::after{ content:"✓" }
-  .taskbox{ padding:16px; border-radius:18px; background:var(--panel); border:1px solid var(--hair); font-size:15px }
-  .verdict{ margin-top:12px; padding:14px 16px; border-radius:16px; border:1px solid var(--hair); font-size:14px; white-space:pre-wrap }
-  .verdict.pass{ border-color:var(--lime) }
   .stack{ display:grid; gap:10px }
 
   /* ── Празднование ── */
@@ -224,6 +220,15 @@
   .cout div{ display:flex; justify-content:space-between; font-size:14px } .cout span{ color:var(--mute) }
   .cout .big b{ font-family:'Anton',Impact,'Arial Narrow',sans-serif; font-size:30px; color:var(--lime); line-height:1 } .cout .big span{ color:var(--snow); align-self:flex-end }
 
+  /* ── Расписание из Google Календаря ── */
+  .calcta{ display:flex; width:100%; gap:14px; align-items:center; text-align:left } .calcta>span:first-child{ flex:1 } .calcta b{ display:block; font-weight:600 } .calcta span span{ font-size:13px; color:var(--mute) } .calcta .go{ color:var(--mute); font-size:18px }
+  .calcard{ padding:4px 14px }
+  .cev{ display:grid; grid-template-columns:48px 1fr auto; gap:12px; align-items:baseline; padding:13px 2px; border-bottom:1px solid var(--hair) }
+  .cev time{ font-size:14px; font-weight:600; color:var(--mute); font-variant-numeric:tabular-nums } .cev b{ font-weight:600; overflow-wrap:anywhere } .cev i{ font-style:normal; font-size:12px; font-weight:700; color:var(--lime) }
+  .cev.past{ opacity:.45 } .cev.now time{ color:var(--lime) }
+  .calfoot{ display:flex; gap:6px; align-items:center; font-size:13px; color:var(--mute) } .calfoot span{ flex:1 } .calfoot button{ padding:13px 6px; font-weight:600; color:var(--snow) }
+  .theory a{ color:var(--lime) } .theory li>span{ min-width:0 }
+
   /* ── Рилс дня ── */
   .rhead{ display:flex; gap:10px; align-items:center; margin:10px 0 4px }
   .fmt{ padding:6px 11px; border-radius:100px; background:var(--lime); color:var(--onyx); font-size:12px; font-weight:700 }
@@ -257,7 +262,6 @@
 <nav class="tabs"><div class="in">
   <button data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.4 1.2-3.8 2.4-5 .3 1.6 1 2.6 2 3 0-3 .3-5.6.6-8z"/></svg>Сегодня</button>
   <button data-tab="path"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="12" r="2"/><circle cx="6" cy="19" r="2"/><path d="M8 5h5a5 5 0 0 1 0 10H9"/></svg>Путь</button>
-  <button data-tab="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12.5l5 5L20 6.5"/></svg>Проверка</button>
   <button data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Прогресс</button>
 </div></nav>
 
@@ -276,6 +280,7 @@
 <script src="rich/w8.js"></script>
 <script src="blocks.js"></script>
 <script src="reels.js"></script>
+<script src="cal.js"></script>
 <script>
 /* ═════════════ Данные ═════════════ */
 const KEY = 'idt-praktikum-v1';
@@ -338,7 +343,8 @@ function checkBonus(){
 }
 
 /* ═════════════ Прогресс по урокам ═════════════ */
-const status = id => { const l = S.lessons[id]; if (!l || !l.sub) return null; return l.status || 'review'; };
+const status = id => { const l = S.lessons[id]; return l && (l.done || l.quiz) ? 'pass' : null; };
+const PASS = 0.75; // доля верных ответов, чтобы урок был пройден
 function unlocked(idx){
   if (idx === 0) return true;
   const prev = ALL[idx-1], cur = ALL[idx];
@@ -357,7 +363,6 @@ function current(){
 function curWeek(){ const c = current(); return c.lesson ? c.lesson.week : (c.test || C.weeks.length); }
 const touchTarget = () => C.daily.touchesByWeek[curWeek()-1] || 5;
 const level = () => Math.floor(S.xp / XP_PER_LEVEL);
-const reviewCount = () => ALL.filter(l => status(l.id) === 'review').length;
 
 /* ═════════════ Искра (пиксельный маскот) ═════════════ */
 const TIPS_A = ['......L.......','.....LL...L...','.....LLL..LL..','....LLLL.LLL..','...LLLLLLLLL..','...LLLLLLLLLL.'];
@@ -386,10 +391,8 @@ const $app = document.getElementById('app');
 function render(){
   document.querySelectorAll('nav.tabs button').forEach(b => {
     b.classList.toggle('on', b.dataset.tab === tab);
-    const old = b.querySelector('.badge'); if (old) old.remove();
-    if (b.dataset.tab === 'check' && reviewCount()) b.insertAdjacentHTML('beforeend', `<span class="badge">${reviewCount()}</span>`);
   });
-  $app.innerHTML = ({ today: vToday, path: vPath, check: vCheck, stats: vStats })[tab]();
+  $app.innerHTML = ({ today: vToday, path: vPath, stats: vStats }[tab] || vToday)();
   window.scrollTo(0, 0);
 }
 
@@ -427,16 +430,15 @@ function vToday(){
   const c = current();
   const next = c.done ? `<div class="card"><p class="anton" style="font-size:30px">КУРС ПРОЙДЕН</p><p class="muted small" style="margin-top:8px">Сделай финальный кейс и поставь цель на следующий цикл.</p></div>`
     : c.test ? `<div class="card next"><span class="kick">Неделя ${c.test} · контрольная</span><p class="anton">${esc(C.weeks[c.test-1].t)}</p><p class="muted small">8 вопросов, зачёт от 80%. Открывает следующую неделю.</p><button class="btn lime" data-act="test" data-n="${c.test}">Пройти контрольную</button></div>`
-    : `<div class="card next"><span class="kick">${c.lesson.id} · ${c.lesson.min} мин${status(c.lesson.id)==='redo'?' · доработать':''}</span><p class="anton">${esc(c.lesson.t)}</p><button class="btn lime" data-act="lesson" data-id="${c.lesson.id}">Начать урок</button></div>`;
-  const rc = reviewCount();
+    : `<div class="card next"><span class="kick">${c.lesson.id} · ${c.lesson.min} мин</span><p class="anton">${esc(c.lesson.t)}</p><button class="btn lime" data-act="lesson" data-id="${c.lesson.id}">Начать урок</button></div>`;
   return header() + `
     <div class="card hero"><span class="ghost">${n}</span>${sparkSVG(fireToday ? Math.max(n,1) : n)}
       <div class="streak"><div class="num ${fireToday?'lime':''}">${n}</div><div class="lbl">${plural(n,'день','дня','дней')} серии</div><div class="st">${msg}</div>
       ${S.freezes ? `<div class="small muted" style="margin-top:6px">Заморозок в запасе: ${S.freezes}</div>` : ''}</div>
       <div class="weekdots">${dots}</div></div>
     <h2 class="kick">Дела на сегодня · ${doneCount}/5</h2><div class="card" style="padding:4px 14px">${items}</div>
-    <h2 class="kick">Следующий шаг</h2>${next}
-    ${rc ? `<h2 class="kick">Ждут проверки</h2><button class="card task" data-act="tab" data-tab="check" style="padding:14px 16px"><span class="t"><b>${rc} ${plural(rc,'сдача','сдачи','сдач')} у Claude</b><span>Вставь его вердикт во вкладке «Проверка»</span></span><span class="go">→</span></button>` : ''}`;
+    <h2 class="kick">Расписание на сегодня</h2><div id="sched">${schedHTML()}</div>
+    <h2 class="kick">Следующий шаг</h2>${next}`;
 }
 
 function vPath(){
@@ -445,7 +447,7 @@ function vPath(){
     const nodes = w.lessons.map(l => {
       const idx = ALL.findIndex(a => a.id === l.id), st = status(l.id), open = unlocked(idx);
       const cls = st || (open ? 'open' : 'lock');
-      const tag = { review:'на проверке', pass:'зачёт' + (L(l.id).grade ? ' ' + L(l.id).grade + '/10' : ''), redo:'доработать' }[st] || (open ? l.min + ' мин' : '');
+      const tag = st ? (L(l.id).best != null ? 'пройден · ' + L(l.id).best + '%' : 'пройден') : (open ? l.min + ' мин' : '');
       return `<button class="node ${cls}" ${open ? `data-act="lesson" data-id="${l.id}"` : 'disabled'}><span class="ic">${st==='pass'?'✓':l.id.slice(-2)}</span><span class="t"><b>${esc(l.t)}</b><span>${l.id}</span></span>${tag?`<span class="tag">${tag}</span>`:''}</button>`;
     }).join('');
     const tr = S.tests[w.n], topen = testUnlocked(w.n);
@@ -457,32 +459,11 @@ function vPath(){
   }).join('');
 }
 
-function vCheck(){
-  const list = ALL.filter(l => status(l.id)).reverse();
-  const rows = list.map(l => {
-    const st = status(l.id), x = L(l.id);
-    const tag = { review:'на проверке', pass:'зачёт' + (x.grade ? ' ' + x.grade + '/10' : ''), redo:'доработать' }[st];
-    return `<button class="node ${st}" data-act="lesson" data-id="${l.id}" data-step="2"><span class="ic">${st==='pass'?'✓':l.id.slice(-2)}</span><span class="t"><b>${esc(l.t)}</b><span>${l.id} · попытка ${x.tries||1}</span></span><span class="tag">${tag}</span></button>`;
-  }).join('');
-  return header() + `<h1 class="anton">ПРОВЕРКА<br><span class="lime">У CLAUDE</span></h1>
-    <div class="card"><ol class="theory" style="margin:0">
-      <li>Сдаёшь практику в уроке. Отчёт копируется сам.</li>
-      <li>Вставляешь отчёт в чат с Claude. Он проверяет по критериям.</li>
-      <li>Вставляешь ответ Claude сюда. Статус и оценка обновятся.</li></ol></div>
-    <h2 class="kick">Ответ Claude</h2>
-    <div class="stack"><textarea class="field" id="verdictIn" placeholder="Вставь ответ целиком. Например: ЗАЧЁТ W1D2 9/10 — спека чёткая…"></textarea>
-    <button class="btn lime" data-act="verdict">Применить вердикт</button></div>
-    <h2 class="kick">Мои сдачи</h2>${rows || '<div class="empty">Пока нет сдач. Первая появится после урока W1D1.</div>'}
-    <h2 class="kick">Отчёт наставнику</h2>
-    <div class="stack"><p class="small muted">Сводка прогресса: серия, уроки, оценки, касания. Отправь Claude раз в неделю, чтобы он скорректировал план.</p>
-    <button class="btn ghost" data-act="report">Скопировать сводку для Claude</button></div>`;
-}
-
 function vStats(){
   const n = streak(), lv = level(), inLv = S.xp % XP_PER_LEVEL;
-  const sub = ALL.filter(l => status(l.id)).length, pass = ALL.filter(l => status(l.id) === 'pass');
-  const grades = pass.map(l => L(l.id).grade).filter(Boolean);
-  const avg = grades.length ? (grades.reduce((a,b) => a+b, 0) / grades.length).toFixed(1) : '—';
+  const sub = ALL.filter(l => status(l.id)).length;
+  const bests = ALL.map(l => L(l.id).best).filter(v => v != null);
+  const acc = bests.length ? Math.round(bests.reduce((a,b) => a+b, 0) / bests.length) + '%' : '—';
   const touches = Object.values(S.days).reduce((a, d) => a + (d.touch || 0), 0);
   const testsPassed = Object.values(S.tests).filter(t => t.passed).length;
   // тепловая карта 8 недель с понедельника старта
@@ -495,8 +476,8 @@ function vStats(){
     <div class="stats">
       <div class="card"><b class="lime">${n}</b><span>серия сейчас</span></div>
       <div class="card"><b>${S.best}</b><span>рекорд серии</span></div>
-      <div class="card"><b>${sub}<small class="muted" style="font-size:16px">/${ALL.length}</small></b><span>уроков сдано</span></div>
-      <div class="card"><b>${pass.length}</b><span>зачтено · средняя ${avg}</span></div>
+      <div class="card"><b>${sub}<small class="muted" style="font-size:16px">/${ALL.length}</small></b><span>уроков пройдено</span></div>
+      <div class="card"><b>${acc}</b><span>точность интерактивов</span></div>
       <div class="card"><b>${testsPassed}<small class="muted" style="font-size:16px">/8</small></b><span>контрольных</span></div>
       <div class="card"><b>${touches}</b><span>касаний лидам</span></div>
     </div>
@@ -532,9 +513,8 @@ const bar = (k, total) => `<div class="sbar"><button class="x" data-act="close" 
 
 function openLesson(id, step){
   const l = ALL.find(a => a.id === id); if (!l) return;
-  if (step === 2 || (status(id) && step == null)) return lessonPractice(l);
   const rich = l.rich && l.rich.blocks;
-  openSheet(bar(0, 3) + `<span class="kick">${l.id} · ${l.min} мин · теория</span><h1 class="anton" style="font-size:44px">${esc(l.t)}</h1>
+  openSheet(bar(0, 2) + `<span class="kick">${l.id} · ${l.min} мин · теория${status(id) ? ' · пройден' : ''}</span><h1 class="anton" style="font-size:44px">${esc(l.t)}</h1>
     ${rich ? renderBlocks(rich) + '<h2 class="kick">Коротко · запомни</h2>' : ''}
     <ol class="theory">${l.theory.map(t => `<li><span>${esc(t)}</span></li>`).join('')}</ol><div class="grow"></div>
     <button class="btn lime" data-act="toquiz" data-id="${id}">К интерактиву →</button>`);
@@ -546,7 +526,7 @@ function startQuiz(kind, questions, meta){
 }
 function drawQ(){
   const q = Q.qs[Q.i], total = Q.qs.length;
-  const head = Q.kind === 'lesson' ? bar(1, 3) + `<span class="kick">${Q.meta.id} · интерактив ${Q.i+1}/${total}</span>`
+  const head = Q.kind === 'lesson' ? bar(1, 2) + `<span class="kick">${Q.meta.id} · интерактив ${Q.i+1}/${total}</span>`
     : `<div class="sbar"><button class="x" data-act="close">✕</button><div class="steps">${Q.qs.map((_, k) => `<i class="${k <= Q.i ? 'on' : ''}"></i>`).join('')}</div></div><span class="kick">${Q.kind === 'mini' ? 'Искра-минутка' : 'Контрольная · неделя ' + Q.meta.n} · ${Q.i+1}/${total}</span>`;
   let body;
   if (q.type === 'order') {
@@ -575,8 +555,13 @@ function nextQ(){
 function finishQuiz(){
   const { kind, ok, qs, meta } = Q;
   if (kind === 'lesson') {
-    const x = L(meta.id); if (!x.quiz) { x.quiz = true; S.xp += ok * 10; } save();
-    return lessonPractice(meta, `+${ok*10} XP за интерактив · ${ok}/${qs.length}`);
+    const x = L(meta.id), pct = Math.round(ok / qs.length * 100), passed = ok >= Math.ceil(qs.length * PASS);
+    x.best = Math.max(x.best || 0, pct);
+    if (!passed) { save(); return lessonRetry(meta, ok, qs.length); }
+    const first = !status(meta.id); x.done = true; x.quiz = true;
+    if (first) S.xp += ok * 10 + 20;
+    day(today()).lesson = true; afterFire(); checkBonus(); save();
+    return celebrate(first ? '+' + (ok * 10 + 20) + ' XP' : pct + '%', `${meta.id} пройден · ${ok}/${qs.length} верно.${first ? ' Следующий урок открыт.' : ''}`);
   }
   if (kind === 'mini') {
     const d = day(today()); const first = !d.mini; d.mini = true; if (first) S.xp += 15; afterFire();
@@ -594,109 +579,16 @@ function finishQuiz(){
   }
 }
 
-function lessonPractice(l, note){
-  const x = L(l.id), st = status(l.id);
-  x.crit = x.crit || [];
-  const locked = st === 'pass';   // до зачёта ответ можно править и пересдавать
-  const vbox = x.verdict ? `<div class="verdict ${st==='pass'?'pass':''}"><span class="kick">Вердикт Claude</span><br>${esc(x.verdict)}</div>` : '';
-  openSheet(bar(2, 3) + `<span class="kick">${l.id} · практика${note ? ' · ' + note : ''}</span><h1 class="anton" style="font-size:36px">${esc(l.t)}</h1>
-    <div class="taskbox">${esc(l.task)}</div>${vbox}
-    <h2 class="kick">Критерии зачёта · проверь себя</h2>
-    <div class="crit">${l.crit.map((c, k) => `<button class="${x.crit[k] || locked ? 'on' : ''}" data-act="crit" data-id="${l.id}" data-k="${k}" ${locked?'disabled':''}><span class="box"></span><span>${esc(c)}</span></button>`).join('')}</div>
-    <div class="stack">
-      <textarea class="field" id="ansIn" placeholder="Ответ: текст, код, описание того, что сделал" ${locked?'readonly':''}>${esc(x.draft ?? x.sub?.text ?? '')}</textarea>
-      <input class="field" id="linkIn" placeholder="Ссылка (GitHub, сайт, бот, видео) — если есть" value="${esc(x.link ?? x.sub?.link ?? '')}" ${locked?'readonly':''}>
-    </div><div class="grow"></div><div style="height:18px"></div>
-    ${locked ? `<button class="btn ghost" data-act="copyrep" data-id="${l.id}">Скопировать отчёт ещё раз</button><div style="height:10px"></div><button class="btn ghost" data-act="theory" data-id="${l.id}">Перечитать теорию</button>`
-      : `<button class="btn lime" data-act="submit" data-id="${l.id}" id="subBtn">${st==='redo' ? 'Сдать доработку' : st==='review' ? 'Сдать заново · попытка ' + ((x.tries||1)+1) : 'Сдать на проверку'}</button><p class="small muted" style="text-align:center;margin-top:10px" id="subHint"></p>${st==='review' ? `<div style="height:10px"></div><button class="btn ghost" data-act="copyrep" data-id="${l.id}">Скопировать отчёт ещё раз</button>` : ''}`}`);
-  updSubmit(l);
-}
-function updSubmit(l){
-  const b = document.getElementById('subBtn'); if (!b) return;
-  const x = L(l.id), all = l.crit.every((_, k) => x.crit[k]), txt = (document.getElementById('ansIn').value || '').trim();
-  b.disabled = !(all && (txt.length > 10 || (document.getElementById('linkIn').value || '').trim()));
-  document.getElementById('subHint').textContent = !all ? 'Отметь все критерии, когда выполнишь' : b.disabled ? 'Добавь ответ или ссылку' : 'Отчёт скопируется для Claude';
-}
-
-function report(l){
-  const x = L(l.id);
-  return `ПРОВЕРКА ПРАКТИКУМА · ${l.id} · ${l.t}
-Попытка: ${x.tries || 1} · сдано ${x.sub.at}
-
-Задание:
-${l.task}
-
-Критерии:
-${l.crit.map((c, k) => (k+1) + '. ' + c).join('\n')}
-
-Ответ:
-${x.sub.text || '—'}
-${x.sub.link ? '\nСсылка: ' + x.sub.link : ''}
-
-Проверь как наставник по критериям. Ответь строкой «ЗАЧЁТ ${l.id} N/10 — комментарий» или «ДОРАБОТАТЬ ${l.id} — что исправить».`;
-}
 async function copy(text){
   try { await navigator.clipboard.writeText(text); return true; } catch(e) {}
   try { const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } catch(e) { return false; }
 }
-async function submitLesson(id){
-  const l = ALL.find(a => a.id === id), x = L(id);
-  x.sub = { text: document.getElementById('ansIn').value.trim(), link: document.getElementById('linkIn').value.trim(), at: new Date().toLocaleString('ru-RU') };
-  const first = !x.tries; x.tries = (x.tries || 0) + 1; x.status = 'review'; delete x.draft; delete x.link;
-  if (first) S.xp += 20;
-  day(today()).lesson = true; afterFire(); save();
-  const ok = await copy(report(l));
-  showSent(l, ok, first);
-}
-function showSent(l, copied, first){
-  openSheet(`<div class="sbar"><button class="x" data-act="close">✕</button></div>${sparkSVG(Math.max(streak(),1))}
-    <span class="kick" style="margin-top:16px">${l.id} · на проверке${first ? ' · +20 XP' : ''}</span>
-    <h1 class="anton" style="font-size:48px">ОТЧЁТ ${copied ? '<span class="lime">СКОПИРОВАН</span>' : 'ГОТОВ'}</h1>
-    <p class="muted">${copied ? 'Вставь его в чат с Claude. Когда он ответит, вставь вердикт во вкладке «Проверка».' : 'Скопируй текст ниже и вставь в чат с Claude.'}</p>
-    <textarea class="field" readonly style="margin-top:16px;min-height:160px;font-size:13px">${esc(report(l))}</textarea>
-    <div class="grow"></div><div style="height:18px"></div>
-    <div class="stack"><a class="btn lime" href="https://claude.ai/new" target="_blank" rel="noopener">Открыть Claude</a><button class="btn ghost" data-act="close">Готово</button></div>`);
-}
-
-function applyVerdict(){
-  const txt = document.getElementById('verdictIn').value;
-  const re = /(ЗАЧ[ЁЕ]Т|ДОРАБОТАТЬ)\s*[:·\-—]?\s*(W\d+D\d+)(?:\s*[:·\-—]?\s*(\d{1,2})\s*\/\s*10)?/gi;
-  let m, n = 0, gained = 0;
-  while ((m = re.exec(txt))) {
-    const id = m[2].toUpperCase(); const l = ALL.find(a => a.id === id); if (!l || !S.lessons[id] || !S.lessons[id].sub) continue;
-    const x = L(id), pass = /^ЗАЧ/i.test(m[1]);
-    // комментарий — текст до следующего вердикта
-    const rest = txt.slice(m.index); const nxt = rest.slice(1).search(/(ЗАЧ[ЁЕ]Т|ДОРАБОТАТЬ)\s*[:·\-—]?\s*W\d+D\d+/i);
-    x.verdict = (nxt > -1 ? rest.slice(0, nxt + 1) : rest).trim().slice(0, 1200);
-    if (pass) { const grade = m[3] ? Math.min(10, +m[3]) : null; if (x.status !== 'pass') { gained += (grade || 7) * 5; S.xp += (grade || 7) * 5; } x.status = 'pass'; x.grade = grade; }
-    else { x.status = 'redo'; x.crit = []; }
-    n++;
-  }
-  save();
-  if (!n) return toast('Не нашёл вердикт. Нужна строка «ЗАЧЁТ W1D2 9/10» или «ДОРАБОТАТЬ W1D2»');
-  document.getElementById('verdictIn').value = '';
-  if (gained) celebrate('+' + gained + ' XP', `Вердиктов применено: ${n}.`); else { toast('Вердиктов применено: ' + n); render(); }
-}
-
-function progressReport(){
-  const sub = ALL.filter(l => status(l.id));
-  const lines = sub.map(l => { const x = L(l.id); return `${l.id} ${l.t}: ${({review:'на проверке',pass:'зачёт '+(x.grade||'')+'/10',redo:'доработать'})[status(l.id)]}`; });
-  const last7 = Array.from({length:7}, (_, i) => addDays(today(), -i)).reverse().map(d => { const x = S.days[d] || {}; return `${d}: ${isFire(d)?'огонь':'—'}, касаний ${x.touch||0}${x.pub?', сторис':''}${reelDone(d)?', рилс снят':''}`; });
-  return `СВОДКА ПРАКТИКУМА · ${today()}
-Серия: ${streak()} (рекорд ${S.best}) · XP ${S.xp} · уровень ${level()+1}
-Цель: ${S.goal || 'не задана'}
-Сейчас: неделя ${curWeek()}, ${current().lesson ? current().lesson.id : 'контрольная'}
-Контрольные: ${Object.entries(S.tests).map(([k,t]) => 'нед.' + k + ' ' + t.best + '%' + (t.passed?' ✓':'')).join(', ') || 'нет'}
-
-Уроки:
-${lines.join('\n') || 'пока нет'}
-
-Последние 7 дней:
-${last7.join('\n')}
-
-Рилсы: ${Object.entries(S.reels || {}).filter(([, r]) => r.st >= 3).map(([d, r]) => d + ' ' + r.id + ' — ' + ((r.m && r.m.views) || '?') + ' просм., ' + ((r.m && r.m.words) || 0) + ' кодовых слов').join('; ') || 'пока нет'}
-
-Ты мой наставник. Оцени темп, найди слабое место и скажи, что поменять на следующей неделе.`;
+function lessonRetry(l, ok, total){
+  Q = null;
+  openSheet(bar(1, 2) + `<span class="kick">${l.id} · интерактив</span>
+    <h1 class="anton" style="font-size:64px">${ok}/${total}</h1>
+    <p class="muted">Чтобы пройти урок, нужно ${Math.ceil(total * PASS)} из ${total}. Загляни в теорию: ответы на все вопросы там есть.</p><div class="grow"></div>
+    <div class="stack"><button class="btn lime" data-act="toquiz" data-id="${l.id}">Пройти ещё раз</button><button class="btn ghost" data-act="theory" data-id="${l.id}">Перечитать теорию</button></div>`);
 }
 
 function miniQuestions(){
@@ -751,11 +643,6 @@ document.addEventListener('click', async e => {
     }
     case 'seqreset': Q.seq = []; drawQ(); break;
     case 'qnext': nextQ(); break;
-    case 'crit': { const x = L(id); x.crit = x.crit || []; x.crit[+b.dataset.k] = !x.crit[+b.dataset.k]; b.classList.toggle('on'); save(); updSubmit(ALL.find(l => l.id === id)); break; }
-    case 'submit': submitLesson(id); break;
-    case 'copyrep': { const ok = await copy(report(ALL.find(l => l.id === id))); toast(ok ? 'Отчёт скопирован' : 'Не удалось скопировать'); break; }
-    case 'verdict': applyVerdict(); break;
-    case 'report': { const ok = await copy(progressReport()); toast(ok ? 'Сводка скопирована. Вставь её в чат с Claude' : 'Не удалось скопировать'); break; }
     case 'goal': S.goal = document.getElementById('goalIn').value.trim(); save(); toast('Цель сохранена'); break;
     case 'export': { const ok = await copy(JSON.stringify(S)); toast(ok ? 'Копия данных в буфере. Сохрани её в заметки' : 'Не удалось скопировать'); break; }
     case 'import': {
@@ -763,15 +650,6 @@ document.addEventListener('click', async e => {
       try { const s = JSON.parse(raw); if (!s || !s.lessons || !s.days) throw 0; S = Object.assign(load(), s); save(); toast('Данные восстановлены'); render(); } catch(err) { toast('Это не копия данных практикума'); }
       break;
     }
-  }
-});
-// черновик ответа не теряется при закрытии
-document.addEventListener('input', e => {
-  if (e.target.id === 'ansIn' || e.target.id === 'linkIn') {
-    const sub = document.getElementById('subBtn'); if (!sub) return;
-    const id = sub.dataset.id, x = L(id);
-    if (e.target.id === 'ansIn') x.draft = e.target.value; else x.link = e.target.value;
-    save(); updSubmit(ALL.find(l => l.id === id));
   }
 });
 
