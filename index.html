@@ -220,15 +220,6 @@
   .cout div{ display:flex; justify-content:space-between; font-size:14px } .cout span{ color:var(--mute) }
   .cout .big b{ font-family:'Anton',Impact,'Arial Narrow',sans-serif; font-size:30px; color:var(--lime); line-height:1 } .cout .big span{ color:var(--snow); align-self:flex-end }
 
-  /* ── Расписание из Google Календаря ── */
-  .calcta{ display:flex; width:100%; gap:14px; align-items:center; text-align:left } .calcta>span:first-child{ flex:1 } .calcta b{ display:block; font-weight:600 } .calcta span span{ font-size:13px; color:var(--mute) } .calcta .go{ color:var(--mute); font-size:18px }
-  .calcard{ padding:4px 14px }
-  .cev{ display:grid; grid-template-columns:48px 1fr auto; gap:12px; align-items:baseline; padding:13px 2px; border-bottom:1px solid var(--hair) }
-  .cev time{ font-size:14px; font-weight:600; color:var(--mute); font-variant-numeric:tabular-nums } .cev b{ font-weight:600; overflow-wrap:anywhere } .cev i{ font-style:normal; font-size:12px; font-weight:700; color:var(--lime) }
-  .cev.past{ opacity:.45 } .cev.now time{ color:var(--lime) }
-  .calfoot{ display:flex; gap:6px; align-items:center; font-size:13px; color:var(--mute) } .calfoot span{ flex:1 } .calfoot button{ padding:13px 6px; font-weight:600; color:var(--snow) }
-  .theory a{ color:var(--lime) } .theory li>span{ min-width:0 }
-
   /* ── Рилс дня ── */
   .rhead{ display:flex; gap:10px; align-items:center; margin:10px 0 4px }
   .fmt{ padding:6px 11px; border-radius:100px; background:var(--lime); color:var(--onyx); font-size:12px; font-weight:700 }
@@ -280,7 +271,6 @@
 <script src="rich/w8.js"></script>
 <script src="blocks.js"></script>
 <script src="reels.js"></script>
-<script src="cal.js"></script>
 <script>
 /* ═════════════ Данные ═════════════ */
 const KEY = 'idt-praktikum-v1';
@@ -437,7 +427,6 @@ function vToday(){
       ${S.freezes ? `<div class="small muted" style="margin-top:6px">Заморозок в запасе: ${S.freezes}</div>` : ''}</div>
       <div class="weekdots">${dots}</div></div>
     <h2 class="kick">Дела на сегодня · ${doneCount}/5</h2><div class="card" style="padding:4px 14px">${items}</div>
-    <h2 class="kick">Расписание на сегодня</h2><div id="sched">${schedHTML()}</div>
     <h2 class="kick">Следующий шаг</h2>${next}`;
 }
 
