@@ -87,7 +87,7 @@ W3D2: {
       ['requestFullscreen()','Настоящий полноэкранный режим, без шапки Telegram. Есть в новых версиях, проверяй isVersionAtLeast.'],
       ['setHeaderColor / setBackgroundColor','Красят шапку и фон под бренд: #0A0A0A вместо стандартного белого.'],
       ['themeParams и colorScheme','Цвета и светлая или тёмная тема пользователя.'],
-      ['HapticFeedback','Вибрация на телефоне: impactOccurred для нажатий, notificationOccurred(«success») для зачёта урока.'],
+      ['HapticFeedback','Вибрация на телефоне: impactOccurred для нажатий, notificationOccurred(«success») для пройденного урока.'],
       ['initData','Строка с данными пользователя и подписью Telegram. Основа безопасности.']
     ]},
     { t:'code', title:'app.js — включаем режим Telegram', lang:'js', x:'const tg = window.Telegram && window.Telegram.WebApp;\nif (tg && tg.initData) {\n  tg.ready();\n  tg.expand();\n  tg.setHeaderColor("#0A0A0A");\n  tg.setBackgroundColor("#0A0A0A");\n  document.body.classList.add("in-telegram");\n}\n\nfunction lessonDone() {\n  if (tg && tg.initData) tg.HapticFeedback.notificationOccurred("success");\n}' },
@@ -122,7 +122,7 @@ W3D2: {
       ['0–3 с','Кнопка меню открывает практикум. Хук.'],
       ['3–12 с','«Это не новое приложение. Это мой сайт плюс одна строка». Показываешь script в index.html.'],
       ['12–20 с','BotFather → Menu Button → адрес. Чёрная шапка вместо белой после setHeaderColor.'],
-      ['20–28 с','Сдаёшь урок, телефон вибрирует. «Telegram даже говорит серверу, кто я, и это нельзя подделать».'],
+      ['20–28 с','Проходишь урок, телефон вибрирует. «Telegram даже говорит серверу, кто я, и это нельзя подделать».'],
       ['28–33 с','CTA.']
     ],
     cta:'Напиши МИНИАПП в директ — пришлю промпт для Claude Code, который превращает сайт в Mini App.',
